@@ -18,12 +18,12 @@
           amlcSrc = pkgs.fetchFromGitHub {
             owner = "octra-labs";
             repo = "amlc";
-            rev = "3a183bc8892b1795f2e1059848f1f331ce1a3a51";
-            hash = "sha256-A6uZftnt5JrVOHaz15zrVP/rP+oMZuVkh3aqaIyiAXU=";
+            rev = "9b8971260ebf982a8a7e8811d98684b2477340cc";
+            hash = "sha256-bY1p3UQizkwcu7LHjRV7wlJfh38g/D2J2e/T98BuCSg=";
           };
           amlc = ocamlPackages.buildDunePackage rec {
             pname = "amlc";
-            version = "0.1.0-preview-3a183bc";
+            version = "0.1.0-preview-9b89712";
             src = amlcSrc;
             propagatedBuildInputs = with ocamlPackages; [
               zarith
@@ -86,7 +86,7 @@
           };
           amlcLsp = ocamlPackages.buildDunePackage {
             pname = "amlc-lsp";
-            version = "0.4.2";
+            version = "0.4.3";
             src = ./.;
             buildInputs = [ ocamlPackages.yojson amlc ];
             nativeCheckInputs = [ pkgs.python3 ];

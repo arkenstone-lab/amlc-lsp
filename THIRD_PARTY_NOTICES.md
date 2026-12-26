@@ -4,7 +4,7 @@
 
 The default LSP links against the unmodified `amlc.vm` library from the separate
 AMLC dependency. OPAM declares that dependency; Nix builds the official source
-at commit `3a183bc8892b1795f2e1059848f1f331ce1a3a51` without patches. The LSP
+at commit `9b8971260ebf982a8a7e8811d98684b2477340cc` without patches. The LSP
 package does not install a private AMLC executable or `rehovot-check` helper.
 Native linking can include AMLC code in the LSP binary, so its notice is retained.
 

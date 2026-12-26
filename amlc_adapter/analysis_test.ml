@@ -151,6 +151,20 @@ let () =
   require (List.exists (fun d -> d.name = "inc" && d.parameters = ["n"]
     && d.parameter_types = ["int"] && d.return_type = Some "int") parsed.declarations) "function metadata";
   check_ranges source parsed;
+  List.iter (fun keyword ->
+    let source spelling =
+      "import I from \"./types.aml\"\n" ^ spelling ^ " Token implements I { " ^
+      "struct Box { count: int } enum Mode { Ready, Busy } state { box: Box mode: Mode } " ^
+      "fn Program(Contract: int): int { return Contract } " ^
+      "fn read(): int { let flag = Mode.Ready return Program(self.box.count) } }" in
+    let resolve _ = Some "interface I { fn read(): int }" in
+    let canonical = analyze ~resolve (source keyword) in
+    let alias = source (String.capitalize_ascii keyword) in
+    let actual = analyze ~resolve alias in
+    require (canonical.diagnostics = [] && actual.diagnostics = []) (keyword ^ " alias fixture");
+    check_ranges alias actual;
+    require (actual.declarations = canonical.declarations) (keyword ^ " alias declarations and uses"))
+    ["program"; "contract"];
   let decoys = "// 한글 fn inc\ninterface I { fn inc(n: int): int }\nprogram Example { fn inc(n: int): int { return n + 1 } }" in
   let located = analyze decoys in
   require (located.diagnostics = []) "interface and comment decoys";

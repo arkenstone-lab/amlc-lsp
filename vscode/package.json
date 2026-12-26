@@ -2,7 +2,7 @@
   "name": "appliedml",
   "displayName": "AppliedML LSP",
   "description": "Compiler-backed editor support for AppliedML through the amlc-lsp language server.",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "publisher": "arkenstone-labs",
   "icon": "icon.png",
   "license": "SEE LICENSE IN LICENSE",

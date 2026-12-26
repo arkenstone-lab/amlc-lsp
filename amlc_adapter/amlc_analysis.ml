@@ -691,6 +691,21 @@ let local_variables ?(record_callable_use = fun _ _ -> ()) ?(record_type_use = f
       (point source form.fm_line form.fm_column)) ast.forms;
   List.rev_map (fun binding -> { !binding with uses = List.rev !binding.uses }) !bindings
 
+(* AMLC lexes Program and Contract as identifiers. Give the symbol scanners
+   the keyword token only at the declaration, preserving all byte offsets. *)
+let indexing_source source =
+  let stream = Oct_lex.make_stream source in
+  let rec header () = match Oct_lex.peek_token stream with
+    | Oct_lang.TkImport -> ignore (Oct_parse.parse_import stream); header ()
+    | Oct_lang.TkInterface -> ignore (Oct_parse.parse_interface stream); header ()
+    | token -> token in
+  match header () with
+  | Oct_lang.TkIdent (("Program" | "Contract") as word) ->
+      let text = Bytes.of_string source in
+      Bytes.set text (stream.lx.pos - String.length word) (Char.lowercase_ascii word.[0]);
+      Bytes.unsafe_to_string text
+  | _ -> source
+
 let callable_declarations source (ast : Oct_lang.contract) =
   let field_declaration name typ first last uses =
     { (declaration ~return_type:(type_text typ) "field" name) with
@@ -768,7 +783,7 @@ let recover_completions ?before source =
         match (try
           let recovered = candidate.text in
           let ast = Oct_parse.parse recovered in
-          let declarations = callable_declarations recovered ast in
+          let declarations = callable_declarations (indexing_source recovered) ast in
           Some (declarations @ local_variables recovered ast declarations,
             member_sites ~statement_source:recovered source ast, signature_sites source ast)
         with Oct_parse.ParseError _ | Oct_lex.LexError _ -> None) with
@@ -782,7 +797,8 @@ let recover_completions ?before source =
 
 let callable ?resolve source =
   let ast = Oct_parse.parse source in
-  let declarations = callable_declarations source ast in
+  let indexed = indexing_source source in
+  let declarations = callable_declarations indexed ast in
   let members = member_sites source ast in
   let signatures = signature_sites source ast in
   if ast.imports <> [] && Option.is_none resolve then
@@ -810,7 +826,7 @@ let callable ?resolve source =
           (span :: Option.value ~default:[] (Hashtbl.find_opt calls name)) in
         let record_type_use name span = Hashtbl.replace types name
           (span :: Option.value ~default:[] (Hashtbl.find_opt types name)) in
-        if ast.enums <> [] || ast.structs <> [] then Type_uses.declarations source ast |> List.iter (fun (name, first, last) ->
+        if ast.enums <> [] || ast.structs <> [] then Type_uses.declarations indexed ast |> List.iter (fun (name, first, last) ->
           Option.iter (record_type_use name) (source_span source first last));
         let locals = local_variables ~record_callable_use ~record_type_use source ast declarations in
         let declarations = function_calls source ast declarations |> List.map (fun d ->
