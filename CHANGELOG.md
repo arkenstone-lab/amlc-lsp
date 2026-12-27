@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.3
+
+### Fixed
+
+- Fix symbol indexing for `Program` and `Contract` declarations.
+
+### Compatibility
+
+- Update AMLC to `9b89712`.
+
 ## 0.4.2
 
 ### Fixed

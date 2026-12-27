@@ -1,5 +1,9 @@
 # Change Log
 
+## 0.4.5
+
+- Update amlc-lsp to 0.4.3.
+
 ## 0.4.3
 
 - Download amlc-lsp 0.4.2, including the latest AMLC scope fixes.
