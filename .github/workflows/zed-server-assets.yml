@@ -42,11 +42,28 @@ jobs:
           ref: ${{ inputs.source_commit || inputs.release_tag }}
           path: release-source
       - uses: ocaml/setup-ocaml@v3
+        if: matrix.target != 'x86_64-apple-darwin'
         with:
           ocaml-compiler: 4.14.2
           opam-pin: false
           windows-compiler: mingw
           windows-environment: msys2
+      # setup-ocaml installs Darcs and Mercurial via Homebrew, which fails on Intel macOS.
+      - name: Set up OCaml on Intel macOS
+        if: matrix.target == 'x86_64-apple-darwin'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/opam-bin"
+          cd "$RUNNER_TEMP/opam-bin"
+          curl --fail --location --retry 3 -o opam \
+            https://github.com/ocaml/opam/releases/download/2.4.1/opam-2.4.1-x86_64-macos
+          echo "f19fdc5eccca0c8f629a4c87792a76dad64fc23c5993daa6d1a3dee9ea3305a4a2524fd5d15203e8702cd12e2359d80373a0157be913305696cf493f9de8d381  opam" | shasum -a 512 -c -
+          chmod +x opam
+          export PATH="$PWD:$PATH"
+          echo "$PWD" >> "$GITHUB_PATH"
+          opam init --bare --no-setup -y
+          opam switch create 4.14.2 ocaml-base-compiler.4.14.2 -y
+          opam var bin >> "$GITHUB_PATH"
       - name: Prepare the official Windows GMP package
         if: runner.os == 'Windows'
         shell: 'C:\msys64\usr\bin\bash.exe --noprofile --norc -e -o pipefail {0}'
